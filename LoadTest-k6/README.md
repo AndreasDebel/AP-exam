@@ -6,6 +6,9 @@ Kør alle kommandoer fra repo-roden i PowerShell. Flere af trinene skal blive ve
 
 ## 1. Start en frisk Minikube
 
+Sørg for at DOCKER DESKTOP kører
+
+
 ```
 minikube delete
 ```

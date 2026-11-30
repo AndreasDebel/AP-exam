@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="670" height="1222" viewBox="0 0 670 1222" font-family="Segoe UI, Helvetica, Arial, sans-serif">
-  <rect width="670" height="1222" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="670" height="1352" viewBox="0 0 670 1352" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="670" height="1352" fill="#ffffff"/>
 
   <!-- Title -->
   <text x="20" y="38" font-size="22" font-weight="bold" fill="#1f2933">Test scenarios: what to measure</text>
@@ -19,11 +19,12 @@
   <rect x="20" y="884" width="630" height="106" fill="#f5f7fa"/>
   <rect x="20" y="990" width="630" height="106" fill="#ffffff"/>
   <rect x="20" y="1096" width="630" height="106" fill="#f5f7fa"/>
+  <rect x="20" y="1202" width="630" height="130" fill="#ffffff"/>
 
   <!-- Grid lines: dark between scenarios, light between the cells of the right column -->
   <g stroke="#9aa5b1" stroke-width="1" fill="none">
-    <rect x="20" y="60" width="630" height="1142"/>
-    <line x1="300" y1="60" x2="300" y2="1202"/>
+    <rect x="20" y="60" width="630" height="1272"/>
+    <line x1="300" y1="60" x2="300" y2="1332"/>
     <line x1="300" y1="150.0" x2="650" y2="150.0" stroke="#d3d9e0"/>
     <line x1="300" y1="176.0" x2="650" y2="176.0" stroke="#d3d9e0"/>
     <line x1="300" y1="202.0" x2="650" y2="202.0" stroke="#d3d9e0"/>
@@ -69,6 +70,12 @@
     <line x1="300" y1="1131.3" x2="650" y2="1131.3" stroke="#d3d9e0"/>
     <line x1="300" y1="1166.7" x2="650" y2="1166.7" stroke="#d3d9e0"/>
     <line x1="466" y1="1096" x2="466" y2="1202" stroke="#d3d9e0"/>
+    <line x1="20" y1="1202" x2="650" y2="1202"/>
+    <line x1="300" y1="1228.0" x2="650" y2="1228.0" stroke="#d3d9e0"/>
+    <line x1="300" y1="1254.0" x2="650" y2="1254.0" stroke="#d3d9e0"/>
+    <line x1="300" y1="1280.0" x2="650" y2="1280.0" stroke="#d3d9e0"/>
+    <line x1="300" y1="1306.0" x2="650" y2="1306.0" stroke="#d3d9e0"/>
+    <line x1="466" y1="1202" x2="466" y2="1332" stroke="#d3d9e0"/>
   </g>
 
   <!-- Row 1. Baseline (reads) -->
@@ -170,5 +177,18 @@
     <text x="314" y="1118.2">p95 > 200 ms at:</text><text x="478" y="1118.2">&gt; 8000 req/s</text>
     <text x="314" y="1153.5">errors > 1% at:</text><text x="478" y="1153.5">&gt; 8000 req/s</text>
     <text x="314" y="1188.8">step size:</text><text x="478" y="1188.8">1000 req/s</text>
+  </g>
+
+  <!-- Row 10. Realistic mix -->
+  <text x="34" y="1236" font-size="15" font-weight="bold" fill="#1f2933">10. Realistic mix</text>
+  <text x="34" y="1258" font-size="13" fill="#3e4c59">3 API · 2 Postgres · Redis on</text>
+  <text x="34" y="1280" font-size="12" font-style="italic" fill="#616e7c">Load: 90% reads, 10% buys</text>
+  <text x="34" y="1296" font-size="12" font-style="italic" fill="#616e7c">40 × 1000 places, 5 sections 3× popular</text>
+  <g font-family="Consolas, Menlo, monospace" font-size="13" fill="#1f2933">
+    <text x="314" y="1219.5">p95 > 200 (reads):</text><text x="478" y="1219.5">&gt; 8000 req/s</text>
+    <text x="314" y="1245.5">p95 > 200 (buys):</text><text x="478" y="1245.5">&gt; 8000 req/s</text>
+    <text x="314" y="1271.5">errors > 1% at:</text><text x="478" y="1271.5">&gt; 8000 req/s</text>
+    <text x="314" y="1297.5">buys got through:</text><text x="478" y="1297.5">634/s (at 6750)</text>
+    <text x="314" y="1323.5">step size:</text><text x="478" y="1323.5">250 req/s</text>
   </g>
 </svg>

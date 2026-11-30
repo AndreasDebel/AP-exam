@@ -366,3 +366,34 @@ Average and max spread as in `test-description.md` (Baseline cells). Rounded to 
 | 6000         | 23.10    | 0.27           | 0.20            | 0.01                 |
 | 7000         | 26.50    | 0.00           | 0.22            | 0.01                 |
 | 8000         | 27.83    | 0.00           | 0.22            | 0.01                 |
+
+## 10. Realistic mix - run 1
+
+- **Purpose:** pin down the buy limit seen in the coarse run (`other-results/sc10-other-results.md`, M1: buys got through stopped rising between 6000 and 7000).
+- **Date:** 2026-11-30, 13:40:33-13:55:14
+- **Setup:** 3 API (`replicas: 3`), 2 Postgres (`b`'s `Host` = `postgres-b-0.postgres-b`), Redis on (`CacheEnabled` = `"true"`, 2 s TTL). Sections 101-140 with `capacity` = 1000 (40,000 places), set by `run-mixed.sh` before each step.
+- **Load:** per step, 90 % reads (`preAllocatedVUs: 20`, `maxVUs: 1000`) and 10 % buys (`preAllocatedVUs: 30`, `maxVUs: 30`) as two k6 scenarios, `rate_<step>_reads` and `rate_<step>_buys`. Sections 101, 102, 103 (database a) and 121, 122 (database b) are picked 3 times as often as the others: 30 % of the requests. Each step is its own k6 run; before each, both databases are reset (`sold` = 0, `VACUUM FULL`) and there is a 30 s pause.
+- **Command:** `bash LoadTest-k6/run-mixed.sh http://127.0.0.1:52182 <log folder> 6000 6250 6500 6750 7000 7250 7500 7750 8000`. Warm-up at 6000.
+- **Step size:** 250 req/s (total, reads + buys)
+- **Grafana time ranges (each step 1 minute from its start):** 6000 13:42:04, 6250 13:43:36, 6500 13:45:07, 6750 13:46:38, 7000 13:48:09, 7250 13:49:40, 7500 13:51:11, 7750 13:52:42, 8000 13:54:13.
+- **Notes:**
+  - Dropped: k6's `dropped_iterations` for the scenario. Buys dropped (%): dropped / (step rate × 0.1 × 60). Buys got through: answered buys per second (k6's request count / 60), 409 included.
+  - Sold out: buys answered 409 (k6's `refusals`), because the section had no places left.
+  - k6 warned `Insufficient VUs, reached 30 active VUs` for buys in every step.
+  - All failed requests are reads with `connection refused` on the tunnel port, in bursts within the first second of a step (6500 also at 13:45:35). No buy failed.
+  - p95 never over 200 ms for reads or buys (highest 73.86 and 95.32 at 8000): `> 8000` for both. Errors never over 1% (highest 0.15 % at 7750): `> 8000`.
+  - **Buys got through:** highest 634 at 6750.
+  - Screenshot: `images/10-realistic-mix/sc10.png`.
+  - Whole step, all requests (k6's `http_reqs`): 5936, 6183, 6321, 6664, 6837, 7068, 7263, 7448, 7652 req/s.
+
+| Step (req/s) | Reads p95 (ms) | Reads dropped | Buys p95 (ms) | Buys dropped | Buys dropped (%) | Buys got through (req/s) | Sold out (409) | Error rate reads (%) | CPU API (cores) | CPU Postgres (cores) |
+|--------------|----------------|---------------|---------------|--------------|------------------|--------------------------|----------------|----------------------|-----------------|----------------------|
+| 6000         | 52.95          | 1,382         | 68.69         | 1,572        | 4.4              | 574                      | 5,273          | 0.01                 | 0.25            | 0.21                 |
+| 6250         | 56.76          | 1,461         | 69.41         | 1,843        | 4.9              | 594                      | 5,599          | 0.01                 | 0.25            | 0.21                 |
+| 6500         | 57.64          | 2,602         | 80.02         | 6,702        | 17.2             | 538                      | 4,712          | 0.06                 | 0.25            | 0.20                 |
+| 6750         | 53.37          | 1,560         | 66.82         | 2,449        | 6.0              | 634                      | 6,432          | 0.03                 | 0.25            | 0.21                 |
+| 7000         | 65.11          | 2,734         | 80.38         | 5,722        | 13.6             | 605                      | 5,904          | 0.00                 | 0.25            | 0.22                 |
+| 7250         | 59.88          | 2,125         | 80.94         | 7,597        | 17.5             | 598                      | 5,664          | 0.02                 | 0.25            | 0.22                 |
+| 7500         | 64.45          | 2,658         | 87.51         | 10,173       | 22.6             | 580                      | 5,332          | 0.01                 | 0.25            | 0.23                 |
+| 7750         | 68.87          | 4,375         | 88.91         | 12,126       | 26.1             | 573                      | 5,158          | 0.15                 | 0.25            | 0.20                 |
+| 8000         | 73.86          | 3,631         | 95.32         | 15,599       | 32.5             | 540                      | 4,691          | 0.00                 | 0.25            | 0.21                 |
