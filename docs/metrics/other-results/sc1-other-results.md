@@ -13,7 +13,7 @@ Copy the step's p95 and error rate from k6's summary (the lines tagged `scenario
 - **Setup:** Scenario 1 (1 API · 1 Postgres · Redis off): `replicas: 1`, `CacheEnabled "false"`, `b` in `db-credentials.yaml` pointing at `postgres-a`. CPU limits: 1 core for the API and each Postgres (before the change to 0.25)
 - **Command:** `k6 run -e MODE=reads -e START=50 -e STEP=50 -e STEPS=8 -e BASE_URL=<url> LoadTest-k6/script.js`
 - **Step size:** 50 req/s
-- **Screenshots:** `other-images/1-sc1.png`, `other-images/1-sc1-latency.png`
+- **Screenshots:** `other-images/1-baseline-reads/sc1-A.png`, `other-images/1-baseline-reads/sc1-A-latency.png`
 - **Notes:**
   - 107,994 requests in total, 0 failed. `db:a` and `db:b` within 0.5 ms of each other at every step (both go to `postgres-a`).
   - `dropped_iterations`: 4 at 350, 7 at 400. All other steps 0.
@@ -39,7 +39,7 @@ Copy the step's p95 and error rate from k6's summary (the lines tagged `scenario
 - **Setup:** same as A
 - **Command:** `k6 run -e MODE=reads -e START=400 -e STEP=200 -e STEPS=4 -e BASE_URL=<url> LoadTest-k6/script.js`
 - **Step size:** 200 req/s
-- **Screenshots:** `other-images/2-sc1.png`, `other-images/2-sc1-latency.png`
+- **Screenshots:** `other-images/1-baseline-reads/sc1-B.png`, `other-images/1-baseline-reads/sc1-B-latency.png`
 - **Notes:**
   - 167,622 requests in total, 0 failed. `db:a` and `db:b` within 0.2 ms of each other at every step.
   - `dropped_iterations`: 20 at 400, 75 at 600, 143 at 800, 151 at 1000.
@@ -62,7 +62,7 @@ Copy the step's p95 and error rate from k6's summary (the lines tagged `scenario
 - **Setup:** same as A
 - **Command:** `k6 run -e MODE=reads -e START=1300 -e STEP=300 -e STEPS=4 -e BASE_URL=<url> LoadTest-k6/script.js`
 - **Step size:** 300 req/s
-- **Screenshots:** `other-images/3-sc1.png`, `other-images/3-sc1-latency.png`
+- **Screenshots:** `other-images/1-baseline-reads/sc1-C.png`, `other-images/1-baseline-reads/sc1-C-latency.png`
 - **Notes:**
   - 417,683 requests in total, 0 failed. `db:a` and `db:b` within 0.4 ms of each other at every step.
   - `dropped_iterations`: 277 at 1300, 587 at 1600, 513 at 1900, 950 at 2200.
@@ -86,7 +86,7 @@ Copy the step's p95 and error rate from k6's summary (the lines tagged `scenario
 - **Setup:** as A, but CPU limits 0.25 core for the API and each Postgres (commit `ce47877`). Applied with `kubectl apply -k k8s` a few minutes before the run, so the API and Postgres pods were freshly started.
 - **Command:** `k6 run -e MODE=reads -e START=400 -e STEP=200 -e STEPS=4 -e BASE_URL=<url> LoadTest-k6/script.js` (same steps as B)
 - **Step size:** 200 req/s
-- **Screenshots:** `other-images/4-sc1-0.25cpu.png`, `other-images/4-sc1-0.25cpu-latency.png`
+- **Screenshots:** `other-images/1-baseline-reads/sc1-D.png`, `other-images/1-baseline-reads/sc1-D-latency.png`
 - **Notes:**
   - 166,648 requests in total, 0 failed. `db:a` and `db:b` within 8 ms of each other at every step.
   - `dropped_iterations`: 310 at 400, 123 at 600, 377 at 800, 552 at 1000.
@@ -161,7 +161,7 @@ Copy the step's p95 and error rate from k6's summary (the lines tagged `scenario
 - **Setup:** same as D, on a fresh Minikube (`minikube delete` + `start`). The pods had been running for about 9 minutes when the run started. Warm-up in `script.js` at 1600.
 - **Command:** `k6 run -e MODE=reads -e START=1600 -e STEP=25 -e STEPS=8 -e BASE_URL=<url> LoadTest-k6/script.js`
 - **Step size:** 25 req/s
-- **Screenshots:** `other-images/5-sc1-0.25cpu-full.png` (covers about 09:40-09:47, the last 4-5 steps)
+- **Screenshots:** `other-images/1-baseline-reads/sc1-G.png` (covers about 09:40-09:47, the last 4-5 steps)
 - **Notes:**
   - 871,164 requests in total (warm-up included), 365 failed, all in the warm-up: `connectex: No connection could be made because the target machine actively refused it` on the tunnel's local port. 0 failed in the steps. `db:a` and `db:b` within 2 ms of each other at every step.
   - `dropped_iterations`: 219 at 1600, 349 at 1625, 252 at 1650, 264 at 1675, 555 at 1700, 603 at 1725, 1050 at 1750, 20,996 at 1775.
