@@ -45,7 +45,7 @@ Hver booking kører en `UPDATE` på en sektions `sold`-kolonne. Postgres gemmer 
 
 - **Set i:** N1 og N2 var langsommere end M, uden nulstilling imellem.
 - **Afkræftet af:** O (M gentaget på friske databaser) var lige så langsom som N1 og N2. P1-P3, også nulstillet før hver kørsel, zigzaggede stadig. M var undtagelsen.
-- **Hvad vi gør:** nulstiller stadig før hver writes-kørsel (`UPDATE ... sold=0` + `VACUUM FULL`, README trin 6), så alle kørsler starter fra samme tilstand. Det er dog ikke årsagen til de langsomme writes.
+- **Hvad vi gør:** nulstiller stadig før hver writes-kørsel (`UPDATE ... sold=0` + `VACUUM FULL`, README trin 7), så alle kørsler starter fra samme tilstand. Det er dog ikke årsagen til de langsomme writes.
 
 ## 5. Et koldt system i første trin
 

@@ -10,7 +10,7 @@ Copy the step's p95 and error rate from k6's summary (the lines tagged `scenario
 
 - **Purpose:** check that Scenario 4 (Z-scaling the DB) gives consistent numbers and that 150-400 covers its limit, before the real run.
 - **Date:** 2026-11-26, 12:04:08-12:14:08
-- **Setup:** 1 API, 2 Postgres (`b`'s `Host` back to `postgres-b-0.postgres-b` in `k8s/db-credentials.yaml`, then `kubectl apply -k k8s` and `kubectl rollout restart deployment/api -n booking`), Redis off. Both databases reset just before (README step 6, `sold` = 0, `VACUUM FULL`). `preAllocatedVUs: 30`, `maxVUs: 30`, as in Scenario 2.
+- **Setup:** 1 API, 2 Postgres (`b`'s `Host` back to `postgres-b-0.postgres-b` in `k8s/db-credentials.yaml`, then `kubectl apply -k k8s` and `kubectl rollout restart deployment/api -n booking`), Redis off. Both databases reset just before (README step 7, `sold` = 0, `VACUUM FULL`). `preAllocatedVUs: 30`, `maxVUs: 30`, as in Scenario 2.
 - **Command:** `k6 run -e MODE=writes -e START=150 -e STEP=50 -e STEPS=6 -e BASE_URL=<url> LoadTest-k6/script.js`
 - **Step size:** 50 req/s
 - **Screenshots:** none

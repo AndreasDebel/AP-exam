@@ -109,7 +109,7 @@ Average and max spread as in `test-description.md` (Baseline cells). Rounded to 
 - **Step size:** 50 req/s
 - **Notes:**
   - Command: `k6 run -e MODE=writes -e START=100 -e STEP=50 -e STEPS=6 -e BASE_URL=<url> LoadTest-k6/script.js`, with `preAllocatedVUs: 30` and `maxVUs: 30` in `script.js` (the API's connection pool size; see `error-sources.md`, 6). Runs 2-3 ran back to back.
-  - Database reset before the run (README step 6: `UPDATE ... sold=0` + `VACUUM FULL`), `sold` = 0.
+  - Database reset before the run (README step 7: `UPDATE ... sold=0` + `VACUUM FULL`), `sold` = 0.
   - 66,732 requests, 0 failed.
   - Dropped: k6's `dropped_iterations` for the step. Got through: the step's requests / 60 s.
   - p95 is over 200 ms from 250.
@@ -133,7 +133,7 @@ Average and max spread as in `test-description.md` (Baseline cells). Rounded to 
 - **Step size:** 50 req/s
 - **Notes:**
   - Command: `k6 run -e MODE=writes -e START=100 -e STEP=50 -e STEPS=6 -e BASE_URL=<url> LoadTest-k6/script.js`, with `preAllocatedVUs: 30` and `maxVUs: 30` in `script.js` (the API's connection pool size; see `error-sources.md`, 6). Runs 2-3 ran back to back.
-  - Database reset before the run (README step 6: `UPDATE ... sold=0` + `VACUUM FULL`), `sold` = 0.
+  - Database reset before the run (README step 7: `UPDATE ... sold=0` + `VACUUM FULL`), `sold` = 0.
   - 67,054 requests, 0 failed.
   - Dropped: k6's `dropped_iterations` for the step. Got through: the step's requests / 60 s.
   - p95 is over 200 ms from 200.
@@ -155,7 +155,7 @@ Average and max spread as in `test-description.md` (Baseline cells). Rounded to 
 - **Step size:** 50 req/s
 - **Notes:**
   - Command: `k6 run -e MODE=writes -e START=100 -e STEP=50 -e STEPS=6 -e BASE_URL=<url> LoadTest-k6/script.js`, with `preAllocatedVUs: 30` and `maxVUs: 30` in `script.js` (the API's connection pool size; see `error-sources.md`, 6). Runs 2-3 ran back to back.
-  - Database reset before the run (README step 6: `UPDATE ... sold=0` + `VACUUM FULL`), `sold` = 0.
+  - Database reset before the run (README step 7: `UPDATE ... sold=0` + `VACUUM FULL`), `sold` = 0.
   - 65,540 requests, 0 failed.
   - Dropped: k6's `dropped_iterations` for the step. Got through: the step's requests / 60 s.
   - p95 is over 200 ms from 200.
@@ -218,7 +218,7 @@ Average and max spread as in `test-description.md` (Baseline cells). Rounded to 
 - **Step size:** 50 req/s
 - **Notes:**
   - Command: `k6 run -e MODE=writes -e START=150 -e STEP=50 -e STEPS=8 -e BASE_URL=<url> LoadTest-k6/script.js`, with `preAllocatedVUs: 30` and `maxVUs: 30` in `script.js`, as in Scenario 2.
-  - Setup: 1 API, 2 Postgres (`b`'s `Host` = `postgres-b-0.postgres-b`), Redis off. Both databases reset before the run (README step 6), `sold` = 0.
+  - Setup: 1 API, 2 Postgres (`b`'s `Host` = `postgres-b-0.postgres-b`), Redis off. Both databases reset before the run (README step 7), `sold` = 0.
   - 133,183 requests, 0 failed.
   - Dropped: k6's `dropped_iterations` for the step. Got through: (step rate × 60 - dropped) / 60.
   - **Throughput** (the "Got through" column, requests answered per second): equal to the step rate up to 150, then 198 at 200, 289 at 350 and 288 at 400. Highest: 330 at 450, then 309 at 500. Scenario 2's highest was 203 (run 1), 199 (run 2), 198 (run 3).

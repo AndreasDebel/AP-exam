@@ -7,7 +7,7 @@
 #   bash LoadTest-k6/run-mixed.sh <BASE_URL> <log folder> <rate> <rate> ...
 #   e.g. bash LoadTest-k6/run-mixed.sh http://127.0.0.1:52182 logs 1000 2000 3000
 #
-# Needs the Prometheus port-forward on localhost:9090 (README step 3): script.js asks it for CPU per step.
+# Needs the Prometheus port-forward on localhost:9090 (README step 4): script.js asks it for CPU per step.
 # Dropped on purpose: any check that the cluster, the tunnel or Prometheus is up. A missing one crashes a step.
 
 base_url=$1
@@ -23,7 +23,7 @@ k6 run -e MODE=mixed -e WARMUP=no -e START=$1 -e STEP=0 -e STEPS=1 -e BASE_URL=$
 
 for rate in "$@"; do
     # Reset: 1000 places and none sold in every load-test section, in both databases.
-    # VACUUM FULL removes the old row versions every buy leaves behind (README step 6).
+    # VACUUM FULL removes the old row versions every buy leaves behind (README step 7).
     for db in a b; do
         # LOOK HERE! Runs psql inside the Postgres pod (k8s/postgres-a.yaml / postgres-b.yaml).
         kubectl exec -n booking postgres-$db-0 -- psql -U postgres -d booking \
