@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="740" height="672" viewBox="0 0 740 672" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="740" height="672" fill="#ffffff"/>
+
+  <defs>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/>
+    </marker>
+    <marker id="arrow-dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1f2933"/>
+    </marker>
+  </defs>
+
+  <!-- Title -->
+  <text x="20" y="36" font-size="22" font-weight="bold" fill="#1f2933">Writes with 1000 VUs: a metastable failure</text>
+
+  <!-- Trigger -->
+  <rect x="265" y="58" width="210" height="58" rx="6" fill="#fde8e8" stroke="#c0392b"/>
+  <text x="370" y="82" font-size="13" font-weight="bold" fill="#1f2933" text-anchor="middle">Trigger: a short hiccup</text>
+  <text x="370" y="102" font-size="12" fill="#52606d" text-anchor="middle">(e.g. CPU throttled at 0.25 core)</text>
+  <line x1="370" y1="116" x2="370" y2="148" stroke="#1f2933" stroke-width="2" marker-end="url(#arrow-dark)"/>
+
+  <!-- The loop: four steps -->
+  <g fill="#f5f7fa" stroke="#9aa5b1">
+    <rect x="265" y="150" width="210" height="70" rx="6"/>
+    <rect x="510" y="255" width="210" height="70" rx="6"/>
+    <rect x="265" y="360" width="210" height="70" rx="6"/>
+    <rect x="20"  y="255" width="210" height="70" rx="6"/>
+  </g>
+
+  <g font-size="13" font-weight="bold" fill="#1f2933" text-anchor="middle">
+    <text x="370" y="180">More requests wait in the API</text>
+    <text x="615" y="285">Each request gets less CPU</text>
+    <text x="370" y="390">A buy holding a row lock</text>
+    <text x="125" y="285">Other buys on that row</text>
+  </g>
+  <g font-size="12" fill="#52606d" text-anchor="middle">
+    <text x="370" y="200">(k6 keeps sending at a fixed rate)</text>
+    <text x="615" y="305">(hundreds share 0.25 core)</text>
+    <text x="370" y="410">runs slower, holds it longer</text>
+    <text x="125" y="305">wait behind it</text>
+  </g>
+
+  <!-- Loop arrows -->
+  <g fill="none" stroke="#c0392b" stroke-width="2" marker-end="url(#arrow-red)">
+    <path d="M475,185 Q615,185 615,253"/>
+    <path d="M615,325 Q615,395 477,395"/>
+    <path d="M265,395 Q125,395 125,327"/>
+    <path d="M125,255 Q125,185 263,185"/>
+  </g>
+
+  <!-- Centre of the loop -->
+  <text x="370" y="286" font-size="15" font-weight="bold" fill="#c0392b" text-anchor="middle">Self-reinforcing</text>
+  <text x="370" y="306" font-size="12" fill="#52606d" text-anchor="middle">each turn makes the next one worse,</text>
+  <text x="370" y="322" font-size="12" fill="#52606d" text-anchor="middle">even after the trigger is gone</text>
+
+  <!-- What would break the loop -->
+  <text x="20" y="472" font-size="15" font-weight="bold" fill="#1f2933">What would break the loop</text>
+
+  <rect x="20" y="484" width="345" height="74" rx="6" fill="#e6f4ea" stroke="#2e7d32"/>
+  <text x="34" y="508" font-size="13" font-weight="bold" fill="#1f2933">Virtual waiting room (new element)</text>
+  <text x="34" y="528" font-size="12" fill="#52606d">A queue lets buyers in only as fast as the</text>
+  <text x="34" y="546" font-size="12" fill="#52606d">system can serve them. Others wait their turn.</text>
+
+  <rect x="375" y="484" width="345" height="74" rx="6" fill="#e6f4ea" stroke="#2e7d32"/>
+  <text x="389" y="508" font-size="13" font-weight="bold" fill="#1f2933">Load shedding in the API</text>
+  <text x="389" y="528" font-size="12" fill="#52606d">Code in the API: answers a fast 503 (busy)</text>
+  <text x="389" y="546" font-size="12" fill="#52606d">instead of piling up. Our 30 VUs in k6 imitate it.</text>
+
+  <!-- Definition and evidence -->
+  <g font-size="12" fill="#52606d">
+    <text x="20" y="592"><tspan font-weight="bold" fill="#1f2933">Metastable, like a traffic jam:</tspan> traffic flows until one car brakes hard. A queue forms,</text>
+    <text x="20" y="610">and it keeps itself alive, because cars arrive as fast as they leave. Same traffic, two states:</text>
+    <text x="20" y="628">flowing or jammed. Only less traffic, or controlling how many get in, clears it.</text>
+    <text x="20" y="646">Sources: other-results/sc2-other-results.md (Q-X), error-sources.md (6).</text>
+  </g>
+</svg>

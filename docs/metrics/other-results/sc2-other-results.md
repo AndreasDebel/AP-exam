@@ -170,7 +170,7 @@ Copy the step's p95 and error rate from k6's summary (the lines tagged `scenario
 - **Step size:** 50 req/s
 - **Notes:**
   - Command: `k6 run -e MODE=writes -e START=150 -e STEP=50 -e STEPS=8 -e BASE_URL=<url> LoadTest-k6/script.js`. P1-P3 ran back to back.
-  - Database reset before the run (README step 6: `UPDATE ... sold=0` + `VACUUM FULL`), `sold` = 0.
+  - Database reset before the run (README step 7: `UPDATE ... sold=0` + `VACUUM FULL`), `sold` = 0.
   - 162,291 requests, 11 failed (0.01%).
   - `dropped_iterations`: 13 at 150, 168 at 200, 709 at 250, 242 at 300, 529 at 350, 273 at 400, 455 at 450, 256 at 500.
   - p95 stays over 200 ms from 200.
@@ -195,7 +195,7 @@ Copy the step's p95 and error rate from k6's summary (the lines tagged `scenario
 - **Step size:** 50 req/s
 - **Notes:**
   - Command: `k6 run -e MODE=writes -e START=150 -e STEP=50 -e STEPS=8 -e BASE_URL=<url> LoadTest-k6/script.js`. P1-P3 ran back to back.
-  - Database reset before the run (README step 6: `UPDATE ... sold=0` + `VACUUM FULL`), `sold` = 0.
+  - Database reset before the run (README step 7: `UPDATE ... sold=0` + `VACUUM FULL`), `sold` = 0.
   - 162,040 requests, 2 failed (0.00%).
   - `dropped_iterations`: 127 at 150, 347 at 200, 675 at 250, 207 at 300, 591 at 350, 203 at 400, 543 at 450, 290 at 500.
   - p95 is over 200 ms at every step, from 150 (the first step) on, so the limit is at or below 150.
@@ -220,7 +220,7 @@ Copy the step's p95 and error rate from k6's summary (the lines tagged `scenario
 - **Step size:** 50 req/s
 - **Notes:**
   - Command: `k6 run -e MODE=writes -e START=150 -e STEP=50 -e STEPS=8 -e BASE_URL=<url> LoadTest-k6/script.js`. P1-P3 ran back to back.
-  - Database reset before the run (README step 6: `UPDATE ... sold=0` + `VACUUM FULL`), `sold` = 0.
+  - Database reset before the run (README step 7: `UPDATE ... sold=0` + `VACUUM FULL`), `sold` = 0.
   - 162,388 requests, 66 failed (0.04%).
   - `dropped_iterations`: 0 at 150, 99 at 200, 816 at 250, 148 at 300, 640 at 350, 115 at 400, 610 at 450, 203 at 500.
   - p95 is over 200 ms from 200, except 400 (165.70 ms), so by the rule it stays over from 450.
@@ -348,7 +348,7 @@ Short experiments, all on Scenario 2's setup (1 API, 1 Postgres, both at 0.25 co
 - **Purpose:** candidate for the real Baseline (writes): X's settings, run with `script.js` itself.
 - **Used as:** `2. Baseline (writes) - run 1` in `results.md`.
 - **Date:** 2026-11-26, 11:10:15-11:20:19
-- **Setup:** as Q-X, same cluster. Database reset just before (README step 6, `sold` = 0, `VACUUM FULL`). `script.js` temporarily changed to `preAllocatedVUs: 30` and `maxVUs: 30` in the warm-up and in every step (not committed).
+- **Setup:** as Q-X, same cluster. Database reset just before (README step 7, `sold` = 0, `VACUUM FULL`). `script.js` temporarily changed to `preAllocatedVUs: 30` and `maxVUs: 30` in the warm-up and in every step (not committed).
 - **Command:** `k6 run -e MODE=writes -e START=100 -e STEP=50 -e STEPS=6 -e BASE_URL=<url> LoadTest-k6/script.js`
 - **Step size:** 50 req/s
 - **Screenshots:** none

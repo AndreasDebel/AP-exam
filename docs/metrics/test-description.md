@@ -45,8 +45,12 @@ Speed rows (all except 7. Oversell check):
 
 - **p95 > 200 ms at:** the first load step (req/s) from which p95 stays over 200 ms: that step and every later step in the run are over. A single step over 200 ms followed by steps under it is a blip, not the limit; write it in the run's notes.
 - **errors > 1% at:** the first load step (req/s) where the error rate goes over 1%.
-- **throughput (writes with 30 VUs: 2, 4, 6, 8):** the highest number of requests answered per second in any step (`Got through` in `results.md`). With 30 VUs p95 cannot rise much above the limit, so this is where an improvement shows (`results.md`, Scenario 4: p95 never over 200 ms, throughput 330 against Scenario 2's about 200).
-- **step size:** the step increment used, so the reader can see how precise the two limits are (a limit of 300 with step 50 means "between 250 and 300").
+- **dropped > 5% at (writes with 30 VUs: 2, 4, 6, 8, and the buys in 10):** the first load step (req/s) from which more than 5% of the step's requests stay dropped (`Dropped (%)` in `results.md`: dropped / (step rate × 60)), by the same "stays over" rule as p95. This is the main limit for these rows: the point where the system can no longer keep up with the rate k6 sends. With 30 VUs p95 cannot rise much above the limit (it levels off at about 300 ms), so the overload shows as dropped requests instead (`results.md`, Scenario 4: p95 never over 200 ms, but dropped > 5% from 300). p95 is still recorded for these rows: it shows how fast the answers that did get through were.
+  - Why a percentage, not a count: steps run from 100 to 1200 req/s, so the same count means something different at each step.
+  - Why 5%, not 1%: single steps below the limit can drop a few percent and then recover (Scenario 2 run 3: 1.4% at 150; Scenario 8: 4.9% at 700, 0.2% at 800). At 1% such a step would become the limit.
+  - Read it knowing the setup: with 30 VUs, k6 starts dropping when the mean response time goes over 30 / rate (150 ms at 200 req/s). The limit therefore depends on the VU cap too, but the cap is the API's connection pool size, so it is also how many buys the system can work on at once.
+- **throughput (same rows):** the highest number of requests answered per second in any step (`Got through` in `results.md`). Shown next to the dropped limit: it says how much got through at most, the limit says from which rate it stopped keeping up.
+- **step size:** the step increment used, so the reader can see how precise the limits are (a limit of 300 with step 50 means "between 250 and 300").
 
 200 ms is our own target response time (SLO), not a law. Users stay in flow up to about 1 s (Nielsen); 200 ms on the server leaves room for network and UI. Normal local latency is a few ms to a few tens of ms, so crossing 200 ms means requests are queuing: the system is saturated.
 

@@ -8,9 +8,10 @@ All runs are made on the same machine, so the rows can be compared:
 
 Each section is one k6 run; each table row is one load step in it. Copy the step's p95 and error rate from k6's summary (the lines tagged `scenario:rate_<step>`) (see `test-description.md`). Add or delete step rows as needed. CPU: from the `CPU per step` lines k6 prints just above its summary (busiest API pod and busiest Postgres pod, 0.25 = its limit). Under **Notes**: the API image tag, any step that showed `dropped_iterations`, and anything unusual.
 
-Writes runs with 30 VUs (Scenarios 2, 4, 6 and 8) have two extra columns, because there p95 levels off below about 300 ms and the overload shows as requests k6 could not send instead (`test-description.md`, VUs):
+Writes runs with 30 VUs (Scenarios 2, 4, 6 and 8) have three extra columns, because there p95 levels off below about 300 ms and the overload shows as requests k6 could not send instead (`test-description.md`, VUs):
 
 - **Dropped:** k6's `dropped_iterations` for the step (the lines tagged `scenario:rate_<step>`).
+- **Dropped (%):** dropped / (step rate × 60) × 100. The limit for these runs is the first step from which this stays over 5% (`test-description.md`, What each cell records).
 - **Got through (req/s):** the throughput, requests answered per second: (step rate × 60 - dropped) / 60.
 
 ## 1. Baseline (reads) - run 1
@@ -109,7 +110,7 @@ Average and max spread as in `test-description.md` (Baseline cells). Rounded to 
 - **Step size:** 50 req/s
 - **Notes:**
   - Command: `k6 run -e MODE=writes -e START=100 -e STEP=50 -e STEPS=6 -e BASE_URL=<url> LoadTest-k6/script.js`, with `preAllocatedVUs: 30` and `maxVUs: 30` in `script.js` (the API's connection pool size; see `error-sources.md`, 6). Runs 2-3 ran back to back.
-  - Database reset before the run (README step 6: `UPDATE ... sold=0` + `VACUUM FULL`), `sold` = 0.
+  - Database reset before the run (README step 7: `UPDATE ... sold=0` + `VACUUM FULL`), `sold` = 0.
   - 66,732 requests, 0 failed.
   - Dropped: k6's `dropped_iterations` for the step. Got through: the step's requests / 60 s.
   - p95 is over 200 ms from 250.
@@ -118,14 +119,14 @@ Average and max spread as in `test-description.md` (Baseline cells). Rounded to 
   - CPU from k6's `CPU per step` lines.
   - Screenshot: `images/2-baseline-writes/sc2-run1.png`.
 
-| Step (req/s) | p95 (ms) | Error rate (%) | Dropped | Got through (req/s) | CPU API (cores) | CPU Postgres (cores) |
-|--------------|----------|----------------|---------|---------------------|-----------------|----------------------|
-| 100          | 89.23    | 0.00           | 0       | 100                 | 0.23            | 0.15                 |
-| 150          | 52.43    | 0.00           | 0       | 150                 | 0.21            | 0.15                 |
-| 200          | 192.32   | 0.00           | 913     | 185                 | 0.21            | 0.19                 |
-| 250          | 280.43   | 0.00           | 4,401   | 177                 | 0.24            | 0.24                 |
-| 300          | 275.20   | 0.00           | 6,085   | 199                 | 0.22            | 0.24                 |
-| 350          | 283.10   | 0.00           | 8,834   | 203                 | 0.18            | 0.15                 |
+| Step (req/s) | p95 (ms) | Error rate (%) | Dropped | Dropped (%) | Got through (req/s) | CPU API (cores) | CPU Postgres (cores) |
+|--------------|----------|----------------|---------|-------------|---------------------|-----------------|----------------------|
+| 100          | 89.23    | 0.00           | 0       | 0.0         | 100                 | 0.23            | 0.15                 |
+| 150          | 52.43    | 0.00           | 0       | 0.0         | 150                 | 0.21            | 0.15                 |
+| 200          | 192.32   | 0.00           | 913     | 7.6         | 185                 | 0.21            | 0.19                 |
+| 250          | 280.43   | 0.00           | 4,401   | 29.3        | 177                 | 0.24            | 0.24                 |
+| 300          | 275.20   | 0.00           | 6,085   | 33.8        | 199                 | 0.22            | 0.24                 |
+| 350          | 283.10   | 0.00           | 8,834   | 42.1        | 203                 | 0.18            | 0.15                 |
 
 ## 2. Baseline (writes) - run 2
 
@@ -133,21 +134,21 @@ Average and max spread as in `test-description.md` (Baseline cells). Rounded to 
 - **Step size:** 50 req/s
 - **Notes:**
   - Command: `k6 run -e MODE=writes -e START=100 -e STEP=50 -e STEPS=6 -e BASE_URL=<url> LoadTest-k6/script.js`, with `preAllocatedVUs: 30` and `maxVUs: 30` in `script.js` (the API's connection pool size; see `error-sources.md`, 6). Runs 2-3 ran back to back.
-  - Database reset before the run (README step 6: `UPDATE ... sold=0` + `VACUUM FULL`), `sold` = 0.
+  - Database reset before the run (README step 7: `UPDATE ... sold=0` + `VACUUM FULL`), `sold` = 0.
   - 67,054 requests, 0 failed.
   - Dropped: k6's `dropped_iterations` for the step. Got through: the step's requests / 60 s.
   - p95 is over 200 ms from 200.
   - CPU from k6's `CPU per step` lines.
   - Screenshot: `images/2-baseline-writes/sc2-run2.png`.
 
-| Step (req/s) | p95 (ms) | Error rate (%) | Dropped | Got through (req/s) | CPU API (cores) | CPU Postgres (cores) |
-|--------------|----------|----------------|---------|---------------------|-----------------|----------------------|
-| 100          | 17.18    | 0.00           | 0       | 100                 | 0.16            | 0.11                 |
-| 150          | 34.53    | 0.00           | 9       | 150                 | 0.19            | 0.12                 |
-| 200          | 220.22   | 0.00           | 1,355   | 177                 | 0.21            | 0.21                 |
-| 250          | 259.29   | 0.00           | 3,311   | 195                 | 0.17            | 0.22                 |
-| 300          | 278.78   | 0.00           | 6,042   | 199                 | 0.21            | 0.20                 |
-| 350          | 289.12   | 0.00           | 9,197   | 197                 | 0.16            | 0.25                 |
+| Step (req/s) | p95 (ms) | Error rate (%) | Dropped | Dropped (%) | Got through (req/s) | CPU API (cores) | CPU Postgres (cores) |
+|--------------|----------|----------------|---------|-------------|---------------------|-----------------|----------------------|
+| 100          | 17.18    | 0.00           | 0       | 0.0         | 100                 | 0.16            | 0.11                 |
+| 150          | 34.53    | 0.00           | 9       | 0.1         | 150                 | 0.19            | 0.12                 |
+| 200          | 220.22   | 0.00           | 1,355   | 11.3        | 177                 | 0.21            | 0.21                 |
+| 250          | 259.29   | 0.00           | 3,311   | 22.1        | 195                 | 0.17            | 0.22                 |
+| 300          | 278.78   | 0.00           | 6,042   | 33.6        | 199                 | 0.21            | 0.20                 |
+| 350          | 289.12   | 0.00           | 9,197   | 43.8        | 197                 | 0.16            | 0.25                 |
 
 ## 2. Baseline (writes) - run 3
 
@@ -155,35 +156,36 @@ Average and max spread as in `test-description.md` (Baseline cells). Rounded to 
 - **Step size:** 50 req/s
 - **Notes:**
   - Command: `k6 run -e MODE=writes -e START=100 -e STEP=50 -e STEPS=6 -e BASE_URL=<url> LoadTest-k6/script.js`, with `preAllocatedVUs: 30` and `maxVUs: 30` in `script.js` (the API's connection pool size; see `error-sources.md`, 6). Runs 2-3 ran back to back.
-  - Database reset before the run (README step 6: `UPDATE ... sold=0` + `VACUUM FULL`), `sold` = 0.
+  - Database reset before the run (README step 7: `UPDATE ... sold=0` + `VACUUM FULL`), `sold` = 0.
   - 65,540 requests, 0 failed.
   - Dropped: k6's `dropped_iterations` for the step. Got through: the step's requests / 60 s.
   - p95 is over 200 ms from 200.
   - CPU from k6's `CPU per step` lines.
   - Screenshot: `images/2-baseline-writes/sc2-run3.png`.
 
-| Step (req/s) | p95 (ms) | Error rate (%) | Dropped | Got through (req/s) | CPU API (cores) | CPU Postgres (cores) |
-|--------------|----------|----------------|---------|---------------------|-----------------|----------------------|
-| 100          | 21.41    | 0.00           | 0       | 100                 | 0.16            | 0.10                 |
-| 150          | 91.33    | 0.00           | 130     | 148                 | 0.20            | 0.14                 |
-| 200          | 262.37   | 0.00           | 1,688   | 172                 | 0.21            | 0.21                 |
-| 250          | 264.59   | 0.00           | 3,099   | 198                 | 0.18            | 0.22                 |
-| 300          | 291.58   | 0.00           | 6,905   | 185                 | 0.20            | 0.20                 |
-| 350          | 297.07   | 0.00           | 9,653   | 189                 | 0.20            | 0.25                 |
+| Step (req/s) | p95 (ms) | Error rate (%) | Dropped | Dropped (%) | Got through (req/s) | CPU API (cores) | CPU Postgres (cores) |
+|--------------|----------|----------------|---------|-------------|---------------------|-----------------|----------------------|
+| 100          | 21.41    | 0.00           | 0       | 0.0         | 100                 | 0.16            | 0.10                 |
+| 150          | 91.33    | 0.00           | 130     | 1.4         | 148                 | 0.20            | 0.14                 |
+| 200          | 262.37   | 0.00           | 1,688   | 14.1        | 172                 | 0.21            | 0.21                 |
+| 250          | 264.59   | 0.00           | 3,099   | 20.7        | 198                 | 0.18            | 0.22                 |
+| 300          | 291.58   | 0.00           | 6,905   | 38.4        | 185                 | 0.20            | 0.20                 |
+| 350          | 297.07   | 0.00           | 9,653   | 46.0        | 189                 | 0.20            | 0.25                 |
 
 ## 2. Baseline (writes) - limits of the 3 runs
 
 Average and max spread as in `test-description.md` (Baseline cells). Rounded to whole req/s.
 
-| Run        | p95 > 200 ms at (req/s) | errors > 1% at (req/s) | Max got through (req/s) |
-|------------|-------------------------|------------------------|-------------------------|
-| 1          | 250                     | > 350                  | 203                     |
-| 2          | 200                     | > 350                  | 199                     |
-| 3          | 200                     | > 350                  | 198                     |
-| Average    | 217                     | > 350                  | 200                     |
-| Max spread | ± 33 (run 1)            | - (not reached)        | ± 3 (run 1)             |
+| Run        | dropped > 5% at (req/s) | p95 > 200 ms at (req/s) | errors > 1% at (req/s) | Max got through (req/s) |
+|------------|-------------------------|-------------------------|------------------------|-------------------------|
+| 1          | 200                     | 250                     | > 350                  | 203                     |
+| 2          | 200                     | 200                     | > 350                  | 199                     |
+| 3          | 200                     | 200                     | > 350                  | 198                     |
+| Average    | 200                     | 217                     | > 350                  | 200                     |
+| Max spread | ± 0                     | ± 33 (run 1)            | - (not reached)        | ± 3 (run 1)             |
 
-- Average: (250 + 200 + 200) / 3 = 216.7. Max spread: 250 - 216.7 = 33.3.
+- Dropped > 5%: 7.6 %, 11.3 % and 14.1 % at 200, and higher in every later step. Run 3 dropped 1.4 % at 150, under the limit. Average: (200 + 200 + 200) / 3 = 200.
+- p95 average: (250 + 200 + 200) / 3 = 216.7. Max spread: 250 - 216.7 = 33.3.
 - Max got through: the highest Got through in the run. Average: (203 + 199 + 198) / 3 = 200.0. Max spread: 203 - 200.0 = 3.0.
 - No request failed in any of the 3 runs, so the error limit is above the last step, 350.
 
@@ -218,27 +220,28 @@ Average and max spread as in `test-description.md` (Baseline cells). Rounded to 
 - **Step size:** 50 req/s
 - **Notes:**
   - Command: `k6 run -e MODE=writes -e START=150 -e STEP=50 -e STEPS=8 -e BASE_URL=<url> LoadTest-k6/script.js`, with `preAllocatedVUs: 30` and `maxVUs: 30` in `script.js`, as in Scenario 2.
-  - Setup: 1 API, 2 Postgres (`b`'s `Host` = `postgres-b-0.postgres-b`), Redis off. Both databases reset before the run (README step 6), `sold` = 0.
+  - Setup: 1 API, 2 Postgres (`b`'s `Host` = `postgres-b-0.postgres-b`), Redis off. Both databases reset before the run (README step 7), `sold` = 0.
   - 133,183 requests, 0 failed.
   - Dropped: k6's `dropped_iterations` for the step. Got through: (step rate × 60 - dropped) / 60.
   - **Throughput** (the "Got through" column, requests answered per second): equal to the step rate up to 150, then 198 at 200, 289 at 350 and 288 at 400. Highest: 330 at 450, then 309 at 500. Scenario 2's highest was 203 (run 1), 199 (run 2), 198 (run 3).
   - k6's whole-run `http_reqs`: 133,183 requests, 170.7 req/s (averaged over the warm-up and the pauses too, so lower than any step).
+  - **Dropped > 5% from 300** (10.6 %; 4.3 % at 250). Scenario 2's was 200 in all 3 runs.
   - p95 is never over 200 ms (`> 500`); highest 179.83 ms at 500. Dropped iterations from 200.
   - CPU API at 0.25 (its limit) in 300, 400, 450 and 500. CPU Postgres at most 0.21.
   - Preliminary runs Z1 and Z2 (150-400) are in `other-results/sc4-other-results.md`.
   - CPU from k6's `CPU per step` lines. CPU Postgres is the busiest of the two Postgres pods.
   - Screenshot: `images/4-z-scaling-db/sc4.png`.
 
-| Step (req/s) | p95 (ms) | Error rate (%) | Dropped | Got through (req/s) | CPU API (cores) | CPU Postgres (cores) |
-|--------------|----------|----------------|---------|---------------------|-----------------|----------------------|
-| 150          | 40.77    | 0.00           | 0       | 150                 | 0.21            | 0.08                 |
-| 200          | 101.80   | 0.00           | 106     | 198                 | 0.24            | 0.15                 |
-| 250          | 129.04   | 0.00           | 652     | 239                 | 0.24            | 0.17                 |
-| 300          | 162.98   | 0.00           | 1,913   | 268                 | 0.25            | 0.21                 |
-| 350          | 167.54   | 0.00           | 3,663   | 289                 | 0.21            | 0.21                 |
-| 400          | 173.57   | 0.00           | 6,736   | 288                 | 0.25            | 0.21                 |
-| 450          | 162.69   | 0.00           | 7,217   | 330                 | 0.25            | 0.21                 |
-| 500          | 179.83   | 0.00           | 11,470  | 309                 | 0.25            | 0.21                 |
+| Step (req/s) | p95 (ms) | Error rate (%) | Dropped | Dropped (%) | Got through (req/s) | CPU API (cores) | CPU Postgres (cores) |
+|--------------|----------|----------------|---------|-------------|---------------------|-----------------|----------------------|
+| 150          | 40.77    | 0.00           | 0       | 0.0         | 150                 | 0.21            | 0.08                 |
+| 200          | 101.80   | 0.00           | 106     | 0.9         | 198                 | 0.24            | 0.15                 |
+| 250          | 129.04   | 0.00           | 652     | 4.3         | 239                 | 0.24            | 0.17                 |
+| 300          | 162.98   | 0.00           | 1,913   | 10.6        | 268                 | 0.25            | 0.21                 |
+| 350          | 167.54   | 0.00           | 3,663   | 17.4        | 289                 | 0.21            | 0.21                 |
+| 400          | 173.57   | 0.00           | 6,736   | 28.1        | 288                 | 0.25            | 0.21                 |
+| 450          | 162.69   | 0.00           | 7,217   | 26.7        | 330                 | 0.25            | 0.21                 |
+| 500          | 179.83   | 0.00           | 11,470  | 38.2        | 309                 | 0.25            | 0.21                 |
 
 ## 5. Redis cache (reads) - run 1
 
@@ -274,22 +277,23 @@ Average and max spread as in `test-description.md` (Baseline cells). Rounded to 
   - Command: `k6 run -e MODE=writes -e SPLIT=yes -e START=150 -e STEP=50 -e STEPS=8 -e BASE_URL=<url> LoadTest-k6/script.js`. Each step: half the rate to sections 101-120 (db:a), half to 121-140 (db:b), 15 VUs each (`test-description.md`, 6).
   - db:a and db:b columns come from k6's `scenario:rate_<n>_a` and `rate_<n>_b` lines. Dropped and Got through are for db:a only, so Got through is at most half the step.
   - Dropped db:b: 0 in every step except 500 (14).
+  - **Dropped > 5% (db:a): never** (`> 500`); highest 0.1 % (dropped db:a / (step rate / 2 × 60)).
   - How db:b failed: HTTP 500, a fast error. A test buy to section 121 before the run: 500 in 30 ms.
   - k6's totals for the whole run: 164,987 requests, 50.02 % failed (82,535; all db:b).
   - `sold` in database a after the run: 82,436 (db:a buys in the steps: 77,980; the rest from the warm-up).
   - CPU API reached 0.25 (its limit) at 500.
   - Screenshot: `images/6-fault-isolation/sc6.png`.
 
-| Step (req/s) | p95 db:a (ms) | Error rate db:a (%) | p95 db:b (ms) | Error rate db:b (%) | Dropped db:a | Got through db:a (req/s) | CPU API (cores) | CPU Postgres (cores) |
-|--------------|---------------|---------------------|---------------|---------------------|--------------|--------------------------|-----------------|----------------------|
-| 150          | 16.30         | 0.00                | 16.32         | 100.00              | 0            | 75                       | 0.14            | 0.11                 |
-| 200          | 12.26         | 0.00                | 12.21         | 100.00              | 0            | 100                      | 0.15            | 0.11                 |
-| 250          | 16.56         | 0.00                | 9.97          | 100.00              | 6            | 125                      | 0.17            | 0.10                 |
-| 300          | 16.12         | 0.00                | 8.42          | 100.00              | 0            | 150                      | 0.16            | 0.12                 |
-| 350          | 12.17         | 0.00                | 7.40          | 100.00              | 0            | 175                      | 0.22            | 0.12                 |
-| 400          | 11.32         | 0.00                | 11.05         | 100.00              | 0            | 200                      | 0.22            | 0.13                 |
-| 450          | 14.44         | 0.00                | 10.56         | 100.00              | 2            | 225                      | 0.23            | 0.12                 |
-| 500          | 41.87         | 0.00                | 45.84         | 100.00              | 15           | 250                      | 0.25            | 0.17                 |
+| Step (req/s) | p95 db:a (ms) | Error rate db:a (%) | p95 db:b (ms) | Error rate db:b (%) | Dropped db:a | Dropped db:a (%) | Got through db:a (req/s) | CPU API (cores) | CPU Postgres (cores) |
+|--------------|---------------|---------------------|---------------|---------------------|--------------|------------------|--------------------------|-----------------|----------------------|
+| 150          | 16.30         | 0.00                | 16.32         | 100.00              | 0            | 0.0              | 75                       | 0.14            | 0.11                 |
+| 200          | 12.26         | 0.00                | 12.21         | 100.00              | 0            | 0.0              | 100                      | 0.15            | 0.11                 |
+| 250          | 16.56         | 0.00                | 9.97          | 100.00              | 6            | 0.1              | 125                      | 0.17            | 0.10                 |
+| 300          | 16.12         | 0.00                | 8.42          | 100.00              | 0            | 0.0              | 150                      | 0.16            | 0.12                 |
+| 350          | 12.17         | 0.00                | 7.40          | 100.00              | 0            | 0.0              | 175                      | 0.22            | 0.12                 |
+| 400          | 11.32         | 0.00                | 11.05         | 100.00              | 0            | 0.0              | 200                      | 0.22            | 0.13                 |
+| 450          | 14.44         | 0.00                | 10.56         | 100.00              | 2            | 0.0              | 225                      | 0.23            | 0.12                 |
+| 500          | 41.87         | 0.00                | 45.84         | 100.00              | 15           | 0.1              | 250                      | 0.25            | 0.17                 |
 
 ## 7. Oversell check (writes) - run 1
 
@@ -323,22 +327,23 @@ Average and max spread as in `test-description.md` (Baseline cells). Rounded to 
   - 300,731 requests, 0 failed.
   - Dropped: k6's `dropped_iterations` for the step. Got through: (step rate × 60 - dropped) / 60. Grafana's panel "Requests/sec got through" showed 800 at the end of the 800 step.
   - k6 warned `Insufficient VUs, reached 30 active VUs` in the warm-up and at 500, 700, 800, 900, 1000, 1100 and 1200.
+  - **Dropped > 5% from 900** (36.8 %). 700 dropped 4.9 % and 800 only 0.2 %, so 700 is not the limit. Scenario 4's was 300.
   - **Throughput:** highest 799 at 800. Scenario 4's highest was 330.
   - p95 is over 200 ms only at 1000 (268.34), not in the steps after (`> 1200`).
   - p95 per database (`db:a` / `db:b`): 900 100.97 / 167.86, 1000 274.33 / 259.90, 1100 185.97 / 120.41, 1200 196.21 / 199.06.
   - CPU from k6's `CPU per step` lines (busiest of the 3 API pods, busiest of the 2 Postgres pods).
   - Screenshot: `images/8-x-z-scaling/sc8-500-1200.png`.
 
-| Step (req/s) | p95 (ms) | Error rate (%) | Dropped | Got through (req/s) | CPU API (cores) | CPU Postgres (cores) |
-|--------------|----------|----------------|---------|---------------------|-----------------|----------------------|
-| 500          | 12.43    | 0.00           | 42      | 499                 | 0.21            | 0.15                 |
-| 600          | 17.80    | 0.00           | 0       | 600                 | 0.23            | 0.16                 |
-| 700          | 29.73    | 0.00           | 2,065   | 666                 | 0.24            | 0.19                 |
-| 800          | 21.24    | 0.00           | 81      | 799                 | 0.25            | 0.22                 |
-| 900          | 139.50   | 0.00           | 19,851  | 569                 | 0.24            | 0.24                 |
-| 1000         | 268.34   | 0.00           | 35,953  | 401                 | 0.21            | 0.22                 |
-| 1100         | 172.76   | 0.00           | 34,298  | 528                 | 0.23            | 0.24                 |
-| 1200         | 197.44   | 0.00           | 44,257  | 462                 | 0.22            | 0.24                 |
+| Step (req/s) | p95 (ms) | Error rate (%) | Dropped | Dropped (%) | Got through (req/s) | CPU API (cores) | CPU Postgres (cores) |
+|--------------|----------|----------------|---------|-------------|---------------------|-----------------|----------------------|
+| 500          | 12.43    | 0.00           | 42      | 0.1         | 499                 | 0.21            | 0.15                 |
+| 600          | 17.80    | 0.00           | 0       | 0.0         | 600                 | 0.23            | 0.16                 |
+| 700          | 29.73    | 0.00           | 2,065   | 4.9         | 666                 | 0.24            | 0.19                 |
+| 800          | 21.24    | 0.00           | 81      | 0.2         | 799                 | 0.25            | 0.22                 |
+| 900          | 139.50   | 0.00           | 19,851  | 36.8        | 569                 | 0.24            | 0.24                 |
+| 1000         | 268.34   | 0.00           | 35,953  | 59.9        | 401                 | 0.21            | 0.22                 |
+| 1100         | 172.76   | 0.00           | 34,298  | 52.0        | 528                 | 0.23            | 0.24                 |
+| 1200         | 197.44   | 0.00           | 44,257  | 61.5        | 462                 | 0.22            | 0.24                 |
 
 ## 9. X-scaling + Redis (reads) - run 1
 
@@ -366,3 +371,35 @@ Average and max spread as in `test-description.md` (Baseline cells). Rounded to 
 | 6000         | 23.10    | 0.27           | 0.20            | 0.01                 |
 | 7000         | 26.50    | 0.00           | 0.22            | 0.01                 |
 | 8000         | 27.83    | 0.00           | 0.22            | 0.01                 |
+
+## 10. Realistic mix - run 1
+
+- **Purpose:** pin down the buy limit seen in the coarse run (`other-results/sc10-other-results.md`, M1: buys got through stopped rising between 6000 and 7000).
+- **Date:** 2026-11-30, 13:40:33-13:55:14
+- **Setup:** 3 API (`replicas: 3`), 2 Postgres (`b`'s `Host` = `postgres-b-0.postgres-b`), Redis on (`CacheEnabled` = `"true"`, 2 s TTL). Sections 101-140 with `capacity` = 1000 (40,000 places), set by `run-mixed.sh` before each step.
+- **Load:** per step, 90 % reads (`preAllocatedVUs: 20`, `maxVUs: 1000`) and 10 % buys (`preAllocatedVUs: 30`, `maxVUs: 30`) as two k6 scenarios, `rate_<step>_reads` and `rate_<step>_buys`. Sections 101, 102, 103 (database a) and 121, 122 (database b) are picked 3 times as often as the others: 30 % of the requests. Each step is its own k6 run; before each, both databases are reset (`sold` = 0, `VACUUM FULL`) and there is a 30 s pause.
+- **Command:** `bash LoadTest-k6/run-mixed.sh http://127.0.0.1:52182 <log folder> 6000 6250 6500 6750 7000 7250 7500 7750 8000`. Warm-up at 6000.
+- **Step size:** 250 req/s (total, reads + buys)
+- **Grafana time ranges (each step 1 minute from its start):** 6000 13:42:04, 6250 13:43:36, 6500 13:45:07, 6750 13:46:38, 7000 13:48:09, 7250 13:49:40, 7500 13:51:11, 7750 13:52:42, 8000 13:54:13.
+- **Notes:**
+  - Dropped: k6's `dropped_iterations` for the scenario. Buys dropped (%): dropped / (step rate × 0.1 × 60). Buys got through: answered buys per second (k6's request count / 60), 409 included.
+  - Sold out: buys answered 409 (k6's `refusals`), because the section had no places left.
+  - k6 warned `Insufficient VUs, reached 30 active VUs` for buys in every step.
+  - All failed requests are reads with `connection refused` on the tunnel port, in bursts within the first second of a step (6500 also at 13:45:35). No buy failed.
+  - p95 never over 200 ms for reads or buys (highest 73.86 and 95.32 at 8000): `> 8000` for both. Errors never over 1% (highest 0.15 % at 7750): `> 8000`.
+  - **Buys dropped > 5% from 6500** (17.2 %; 4.9 % at 6250). Every later step is over 5 %.
+  - **Buys got through:** highest 634 at 6750.
+  - Screenshot: `images/10-realistic-mix/sc10.png`.
+  - Whole step, all requests (k6's `http_reqs`): 5936, 6183, 6321, 6664, 6837, 7068, 7263, 7448, 7652 req/s.
+
+| Step (req/s) | Reads p95 (ms) | Reads dropped | Buys p95 (ms) | Buys dropped | Buys dropped (%) | Buys got through (req/s) | Sold out (409) | Error rate reads (%) | CPU API (cores) | CPU Postgres (cores) |
+|--------------|----------------|---------------|---------------|--------------|------------------|--------------------------|----------------|----------------------|-----------------|----------------------|
+| 6000         | 52.95          | 1,382         | 68.69         | 1,572        | 4.4              | 574                      | 5,273          | 0.01                 | 0.25            | 0.21                 |
+| 6250         | 56.76          | 1,461         | 69.41         | 1,843        | 4.9              | 594                      | 5,599          | 0.01                 | 0.25            | 0.21                 |
+| 6500         | 57.64          | 2,602         | 80.02         | 6,702        | 17.2             | 538                      | 4,712          | 0.06                 | 0.25            | 0.20                 |
+| 6750         | 53.37          | 1,560         | 66.82         | 2,449        | 6.0              | 634                      | 6,432          | 0.03                 | 0.25            | 0.21                 |
+| 7000         | 65.11          | 2,734         | 80.38         | 5,722        | 13.6             | 605                      | 5,904          | 0.00                 | 0.25            | 0.22                 |
+| 7250         | 59.88          | 2,125         | 80.94         | 7,597        | 17.5             | 598                      | 5,664          | 0.02                 | 0.25            | 0.22                 |
+| 7500         | 64.45          | 2,658         | 87.51         | 10,173       | 22.6             | 580                      | 5,332          | 0.01                 | 0.25            | 0.23                 |
+| 7750         | 68.87          | 4,375         | 88.91         | 12,126       | 26.1             | 573                      | 5,158          | 0.15                 | 0.25            | 0.20                 |
+| 8000         | 73.86          | 3,631         | 95.32         | 15,599       | 32.5             | 540                      | 4,691          | 0.00                 | 0.25            | 0.21                 |
