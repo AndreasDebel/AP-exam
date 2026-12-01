@@ -8,9 +8,9 @@ PDF'en lægger op til denne rækkefølge: kort demo af systemet i drift, derefte
 
 - **Kort demo:** Vis et køb fra [booking-UI'et](../../ui/Book.razor) og følg evt. requesten i [API-koden](../../api/Program.cs).
 - **Arkitektur og driftsmiljø:** Brug [deployment-diagrammet](../visuals/deployment-diagram-v3.drawio.svg) og [Minikube-kortet](../visuals/k8s-minikube-map-v2.svg). Vis, hvor X-skalering, Z-skalering af databasen, overvågning og caching indgår.
-- **Kode og UML:** Brug [class-diagrammet](../visuals/class-diagram-v4.drawio.svg), [buy-flowet](../visuals/buy-without-hold-flow.svg) og [API-koden](../../api/Program.cs). Buy-flowet og koden kan også danne grundlag for et object-diagram.
+- **Kode og UML:** Brug [class-diagrammet](../visuals/class-diagram-v4.drawio.svg), [deployment-diagrammet](../visuals/deployment-diagram-v3.drawio.svg), [buy-flowet](../visuals/buy-without-hold-flow.svg) og [API-koden](../../api/Program.cs). Eksamensrammen forventer også et object-diagram; det findes ikke som et færdigt diagram endnu, så lav det ud fra ét konkret køb.
 
-PDF'en siger, at performance-tests kan laves, hvis det giver mening — den gør dem ikke til et generelt krav. I dette projekt er målingerne valgt som evidens. Den samlede måling med alle principper aktive og en “virkelighedsnær” case er under udarbejdelse; når den er klar, kan den vise, hvordan principperne spiller sammen. Brug de separate scenarietests, når pointen er at undersøge et enkelt princip.
+PDF'en siger, at performance-tests kan laves, hvis det giver mening — den gør dem ikke til et generelt krav. I dette projekt er målingerne valgt som evidens. Scenario 10 måler samspillet mellem X- og Z-skalering, Redis og en blandet læse-/købsbelastning. Her blev mere end 5 % af købene droppet fra 6500 req/s, men k6 ramte også sin grænse på 30 VUs; fremlæg derfor resultatet med den begrænsning, ikke som en sikker måling af systemets købskapacitet. Brug de separate scenarietests, når pointen er at undersøge et enkelt princip.
 
 Projektet er eksamensgrundlag, ikke selve bedømmelsen, og der skal ikke afleveres en rapport eller et system. Hold derfor selv en projektovergang fokuseret på de valg, du vil forklare og forsvare.
 
@@ -44,14 +44,14 @@ Mulige hovedprincipper: skalering, caching, fejlisolering eller korrekthed i kø
 
 ## Eksempel 3: En virkelighedsnær case fra start til slut
 
-Når den samlede måling er klar, kan den vise hvordan principperne virker sammen i en realistisk situation.
+Scenario 10 viser samspillet mellem X- og Z-skalering, Redis og en realistisk blandet belastning.
 
 1. **Casen:** Hvilken situation og belastning skal systemet håndtere?\
-   *Projektmateriale:* Scenariet og brugerflowet i [projektbeslutningerne](../exam-project.md) og [buy-flowet](../visuals/buy-without-hold-flow.svg); indsæt den fastlagte case, når den er beskrevet.
+   *Projektmateriale:* Brug scenario 10's belastning: 90 % læsninger, 10 % køb, 40 sektioner og fem populære sektioner. Se [resultaterne](../metrics/results.md) og [buy-flowet](../visuals/buy-without-hold-flow.svg).
 2. **Hele løsningen:** Hvilke principper er aktive, og hvor indgår de?\
    *Projektmateriale:* [Deployment-diagram](../visuals/deployment-diagram-v3.drawio.svg), [Minikube-kort](../visuals/k8s-minikube-map-v2.svg) og principmenuen i [projektbeslutningerne](../exam-project.md).
 3. **Hvad viste den samlede måling?** Vis hvordan systemet håndterede casen, og hvor begrænsningerne viste sig.\
-   *Projektmateriale:* Resultater og grafer fra den samlede måling, når de er klar; indtil da [måleresultaterne](../metrics/results.md) fra de dokumenterede scenarier.
+   *Projektmateriale:* [Scenario 10-resultaterne](../metrics/results.md) og [Grafana-grafen](../metrics/images/10-realistic-mix/sc10.png). Købsp95 var under 200 ms, men k6 droppede over 5 % af købene fra 6500 req/s efter at have ramt sin grænse på 30 VUs.
 4. **Hvad lærte vi om helheden?** Hvilke principper hjalp, hvilke tradeoffs blev tydelige, og hvad ville I ændre?\
    *Projektmateriale:* [Fejlkilder og begrænsninger](../metrics/error-sources.md) samt de oprindelige valg i [projektbeslutningerne](../exam-project.md).
 
