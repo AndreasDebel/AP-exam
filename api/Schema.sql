@@ -6,10 +6,10 @@ CREATE TABLE section (
 );
 
 INSERT INTO section (id, capacity) VALUES
-    (1, 100),
-    (2, 1000000),
-    (3, 1000000),
-    (4, 1000000);
+    (1, 10000),
+    (2, 10000),
+    (3, 10000),
+    (4, 10000);
 
 -- Load-test sections 101-140 (#30, docs/metrics/test-description.md). So many places that a speed run never sells out.
 -- Only k8s routes them (api.yaml); appsettings.json does not, so the load test runs against Minikube only.
