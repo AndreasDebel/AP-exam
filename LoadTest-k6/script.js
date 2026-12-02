@@ -114,7 +114,7 @@ for (let i = 0; i < stepCount; i++) {
         executor: 'constant-arrival-rate',   // fast fart: rate requests pr. sekund, uanset hvor hurtigt API'en svarer
         rate: rate,
         timeUnit: '1s',
-        duration: '2m',   // demo: 2 minutter. Sæt tilbage til '1m' før målinger (og brug kun STEPS=1 med 2m)
+        duration: '3m',   // demo: 3 minutter. Sæt tilbage til '1m' før målinger (og brug kun STEPS=1 med 3m)
         startTime: `${warmupLength + i * 90}s`,   // efter warm-up, så 60 s trin + 30 s pause
         preAllocatedVUs: 30,
         maxVUs: 30,   // reads: 20/1000 (Scenario 1, 3, 5). writes: 30/30, API'ens connection pool (test-description.md, VUs)
